@@ -26,6 +26,7 @@ if (!firebaseConfig.apiKey || firebaseConfig.apiKey === 'PASTE_HERE') {
     const provider = new A.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
 
+    A.getRedirectResult(auth).catch((e) => { window.__authError = e; if (window.reportAuthError) window.reportAuthError(e); });
     ready({
       onPhotos(cb, onErr) {
         const q = F.query(F.collection(db, 'photos'), F.orderBy('order', 'desc'));
@@ -41,6 +42,7 @@ if (!firebaseConfig.apiKey || firebaseConfig.apiKey === 'PASTE_HERE') {
           throw e;
         }
       },
+      signInWithIdToken(token) { return A.signInWithCredential(auth, A.GoogleAuthProvider.credential(token)); },
       signOut() { return A.signOut(auth); },
       async addPhoto(p) {
         const ref = F.doc(F.collection(db, 'photos'));

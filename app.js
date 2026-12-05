@@ -7,7 +7,9 @@
   var CONFIG = {
     phoneIntl: '972532223896',
     phoneShow: '053-2223896',
-    adminEmails: ['yosi.s.stern@gmail.com']
+    adminEmails: ['yosi.s.stern@gmail.com', 'michalidt@gmail.com'],
+    // Web client ID מ-Firebase: Authentication → Sign-in method → Google → Web SDK configuration
+    googleClientId: '581203547696-56dc792pu0730ljakc09vrkfhfjed4sb.apps.googleusercontent.com'
   };
   var CATS = [
     { id: 'tables', title: 'שולחנות', intro: 'שולחנות סלון, שולחנות אפוקסי, שולחנות משחק כמו שחמט/שש-בש, שולחנות בר' },
@@ -185,16 +187,51 @@
   });
 
   /* ---------- admin: sign in ---------- */
+  function authError(err) {
+    var code = (err && err.code) || (err && err.message) || 'שגיאה';
+    if (code === 'auth/cancelled-popup-request') return;
+    if (code === 'auth/popup-closed-by-user') return toast('חלון ההתחברות נסגר לפני שההתחברות הסתיימה. נסו שוב.', 6000);
+    if (code === 'auth/unauthorized-domain') return toast('הכתובת של האתר לא אושרה ב-Firebase (Authorized domains)', 6000);
+    toast('הכניסה נכשלה: ' + code, 8000);
+  }
+  window.reportAuthError = authError;
+
+  var gisReady = null;
+  function loadGis() {
+    if (gisReady) return gisReady;
+    gisReady = new Promise(function (res, rej) {
+      if (window.google && google.accounts && google.accounts.id) return res();
+      var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+      s.onload = function () { res(); }; s.onerror = function () { gisReady = null; rej(new Error('gis-load')); };
+      document.head.appendChild(s);
+    });
+    return gisReady;
+  }
+  var useGis = CONFIG.googleClientId && CONFIG.googleClientId.indexOf('PASTE') < 0;
+  if (useGis) loadGis().catch(function () {});
+
+  function popupSignIn() { B.signIn().catch(authError); }
+
   $('admin-login').addEventListener('click', function () {
     if (!B) return toast('ממשק הניהול עוד לא מחובר');
     if (admin) return;
-    B.signIn().catch(function (err) {
-      var code = (err && err.code) || '';
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
-      if (code === 'auth/unauthorized-domain') return toast('הכתובת של האתר לא אושרה ב-Firebase (Authorized domains)', 6000);
-      toast('הכניסה נכשלה: ' + (code || 'שגיאה'), 5000);
-    });
+    if (!useGis) return popupSignIn();
+    loadGis().then(function () {
+      google.accounts.id.initialize({
+        client_id: CONFIG.googleClientId,
+        callback: function (resp) {
+          $('login').close();
+          toast('מתחבר...');
+          B.signInWithIdToken(resp.credential).catch(authError);
+        },
+        ux_mode: 'popup', auto_select: false, use_fedcm_for_button: true
+      });
+      var box = $('gbtn'); box.innerHTML = '';
+      google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', locale: 'he', width: 260 });
+      $('login').showModal();
+    }, function () { popupSignIn(); });
   });
+  $('login-alt').addEventListener('click', function () { $('login').close(); popupSignIn(); });
   $('abar-out').addEventListener('click', function () { B.signOut(); });
 
   function onAuth(user) {

@@ -224,6 +224,17 @@ dialog::backdrop { background: rgba(10,12,11,.6); }
   </div>
 </dialog>
 
+<!-- כניסת מנהל -->
+<dialog id="login" aria-labelledby="login-h" style="width:min(420px,calc(100vw - 24px))">
+  <div class="dlg" style="text-align:center">
+    <button class="dlg-x" type="button" data-close aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h2 id="login-h" style="padding:0">כניסת מנהל</h2>
+    <p class="hint" style="margin:0 0 16px">התחברו עם חשבון הגוגל של יוסי</p>
+    <div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div>
+    <button class="admin-link" type="button" id="login-alt" style="margin-top:18px">לא מצליחים? דרך התחברות אחרת</button>
+  </div>
+</dialog>
+
 <!-- העלאת תמונות -->
 <dialog id="up" aria-labelledby="up-h">
   <div class="dlg">
