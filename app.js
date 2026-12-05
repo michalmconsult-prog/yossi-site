@@ -256,18 +256,33 @@
       var o = el('option', null, c.title); o.value = c.id; if (c.id === pick) o.selected = true; sel.appendChild(o);
     });
   }
-  $('abar-add').addEventListener('click', function () {
-    fillCatSelect($('up-cat'), null, CAT[current] ? current : 'tables');
-    $('up-cap').value = ''; $('up-msg').textContent = '';
-    $('up').showModal();
-  });
-  $('up-pick').addEventListener('click', function () { $('up-files').click(); });
+  var pending = [], prevUrls = [];
+  function pickFiles() { $('up-files').click(); }
+  $('abar-add').addEventListener('click', pickFiles);
+  $('up-again').addEventListener('click', function () { $('up').close(); pickFiles(); });
   $('up-files').addEventListener('change', function () {
     var files = Array.prototype.slice.call(this.files || []); this.value = '';
     if (!files.length) return;
-    var cat = $('up-cat').value, cap = $('up-cap').value.trim();
+    pending = files;
+    prevUrls.forEach(URL.revokeObjectURL); prevUrls = [];
+    var box = $('up-prev'); box.innerHTML = '';
+    files.forEach(function (f) {
+      var u = URL.createObjectURL(f); prevUrls.push(u);
+      var im = new Image(); im.src = u; im.alt = ''; box.appendChild(im);
+    });
+    $('up-h').textContent = files.length === 1 ? 'הוספת תמונה' : 'הוספת ' + files.length + ' תמונות';
+    $('up-hint').textContent = files.length > 1
+      ? 'התיאור יופיע מתחת לכל ' + files.length + ' התמונות. אפשר לשנות אותו אחר כך לכל תמונה בנפרד.'
+      : 'אפשר לשנות את התיאור אחר כך.';
+    fillCatSelect($('up-cat'), null, CAT[current] ? current : $('up-cat').value || 'tables');
+    $('up-cap').value = '';
+    $('up').showModal();
+  });
+  $('up-go').addEventListener('click', function () {
+    if (!pending.length) return;
+    var files = pending; pending = [];
     $('up').close();
-    uploadAll(files, cat, cap);
+    uploadAll(files, $('up-cat').value, $('up-cap').value.trim());
   });
 
   function uploadAll(files, cat, cap) {

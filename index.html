@@ -127,6 +127,8 @@ dialog::backdrop { background: rgba(10,12,11,.6); }
 .btn.primary { background: var(--oak); color: var(--oak-ink); border-color: var(--oak); }
 .btn.danger { color: var(--danger); border-color: currentColor; background: transparent; }
 .btn:disabled { opacity: .5; cursor: default; }
+.up-prev { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 16px; padding-bottom: 4px; }
+.up-prev img { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; flex: none; background: var(--bg); }
 .ed-top { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 16px; }
 .ed-top img { width: 110px; height: 110px; object-fit: cover; border-radius: 8px; background: var(--bg); flex: none; }
 .incats { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -236,19 +238,19 @@ dialog::backdrop { background: rgba(10,12,11,.6); }
 </dialog>
 
 <!-- העלאת תמונות -->
+<input type="file" id="up-files" accept="image/*" multiple hidden>
 <dialog id="up" aria-labelledby="up-h">
   <div class="dlg">
-    <button class="dlg-x" type="button" data-close aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <button class="dlg-x" type="button" data-close aria-label="ביטול"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     <h2 id="up-h">הוספת תמונות</h2>
+    <div class="up-prev" id="up-prev"></div>
     <label class="field"><span>לאיזו קטגוריה?</span><select id="up-cat"></select></label>
     <label class="field"><span>תיאור (לא חובה)</span><textarea id="up-cap" placeholder="למשל: שולחן סלון מעץ אלון עם מילוי אפוקסי, 120×60 ס״מ"></textarea></label>
-    <p class="hint">התיאור יופיע מתחת לכל התמונות שתעלו עכשיו. אפשר לשנות אותו אחר כך לכל תמונה בנפרד.</p>
-    <input type="file" id="up-files" accept="image/*" multiple hidden>
+    <p class="hint" id="up-hint">אפשר לשנות את התיאור אחר כך לכל תמונה בנפרד.</p>
     <div class="actions">
-      <button class="btn primary" type="button" id="up-pick">בחירת תמונות</button>
+      <button class="btn primary" type="button" id="up-go">העלאה לאתר</button>
+      <button class="btn" type="button" id="up-again">בחירת תמונות אחרות</button>
     </div>
-    <p class="hint" style="margin-top:12px">בטלפון ייפתח בורר התמונות. אפשר לבחור משם גם תמונות מגוגל פוטוס.</p>
-    <div class="msg" id="up-msg" role="status"></div>
   </div>
 </dialog>
 
