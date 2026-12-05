@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>יוסי הנגר – נגרות בהתאמה אישית</title>
+<meta name="description" content="יוסי שטרן, נגר אומן ומדריך נגרות. רהיטים, משחקים ועבודות עץ בעבודת יד, וסדנאות נגרות.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap">
+<style>
+:root {
+  --bg: #ecebe6; --surface: #f6f5f1; --ink: #1c211e; --muted: #5b625d; --line: #d3d2cb;
+  --oak: #a8641f; --oak-ink: #ffffff; --veil: #0f1210; --danger: #a33a2a;
+  --font-display: "Frank Ruhl Libre", "David Libre", Georgia, serif;
+  --font-body: "Assistant", "Heebo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --logo-filter: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151916; --surface: #1d221f; --ink: #ecebe5; --muted: #a2a8a2; --line: #2e3530;
+    --oak: #d9974a; --oak-ink: #1a130b; --danger: #e07a68; --logo-filter: invert(.93);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  font-size: 17px; line-height: 1.55; padding-block: 0 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body.admin { padding-bottom: 110px; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--oak); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 1240px; margin: 0 auto; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* masthead: logo beside the name */
+.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 22px 32px; padding-block: 40px 28px; }
+.id { display: flex; align-items: center; gap: clamp(14px, 3vw, 24px); }
+.id img { width: clamp(84px, 14vw, 132px); height: auto; flex: none; filter: var(--logo-filter); }
+.top h1 { font-family: var(--font-display); font-weight: 900; font-size: clamp(2.4rem, 7.5vw, 4.8rem); line-height: .95; margin: 0; letter-spacing: -.01em; }
+.top h1 small { display: block; font-family: var(--font-body); font-weight: 600; font-size: clamp(.98rem, 2.4vw, 1.2rem); color: var(--muted); margin-top: 12px; line-height: 1.4; letter-spacing: .01em; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.cta {
+  display: inline-flex; align-items: center; gap: 10px; background: var(--oak); color: var(--oak-ink);
+  text-decoration: none; font-weight: 700; padding: 12px 21px; border-radius: 999px; border: 1.5px solid var(--oak);
+  cursor: pointer; transition: transform .15s ease, filter .15s ease; white-space: nowrap;
+}
+.cta:hover { filter: brightness(1.07); transform: translateY(-1px); }
+.cta svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
+.cta.ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+
+/* category rail */
+.rail {
+  position: sticky; top: 0; z-index: 9; background: var(--bg); border-block: 1px solid var(--line);
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding-inline: max(16px, env(safe-area-inset-left, 0px));
+}
+.rail-inner { max-width: 1240px; margin: 0 auto; display: flex; gap: 8px; overflow-x: auto; padding-block: 10px; scrollbar-width: none; }
+.rail-inner::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; cursor: pointer; background: transparent; border: 1px solid var(--line);
+  padding: 7px 15px; border-radius: 999px; font-weight: 600; font-size: .95rem; white-space: nowrap;
+  transition: background .15s, border-color .15s;
+}
+.chip:hover { border-color: var(--oak); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip span { opacity: .6; font-weight: 400; margin-inline-start: 6px; font-variant-numeric: tabular-nums; }
+
+/* sections */
+.cat { padding-top: 40px; }
+.cat-head { margin-bottom: 18px; }
+.cat-head h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 0; line-height: 1.1; }
+.cat-head p { margin: 6px 0 0; color: var(--muted); font-size: 1rem; max-width: 70ch; }
+.empty { color: var(--muted); padding: 30px 0; }
+
+.grid { columns: 2; column-gap: 12px; }
+@media (min-width: 700px) { .grid { columns: 3; column-gap: 16px; } }
+@media (min-width: 1020px) { .grid { columns: 4; column-gap: 18px; } }
+.card { position: relative; display: inline-block; width: 100%; margin: 0 0 16px; break-inside: avoid; }
+.card > button.open { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: start; cursor: pointer; }
+.ph { position: relative; display: block; overflow: hidden; border-radius: 6px; background: var(--surface); }
+.ph img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s ease, transform .5s ease; }
+.ph img.in { opacity: 1; }
+.card:hover .ph img { transform: scale(1.035); }
+.card .t { display: block; margin-top: 7px; font-size: .95rem; line-height: 1.35; color: var(--ink); white-space: pre-line; }
+.edit-btn {
+  position: absolute; top: 8px; left: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(15,18,16,.78); color: #fff; border: 0; border-radius: 999px; padding: 6px 12px;
+  font-size: .85rem; font-weight: 700; cursor: pointer;
+}
+.edit-btn svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none; }
+
+/* footer */
+.foot { margin-top: 70px; padding-block: 34px 10px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 18px 40px; align-items: center; justify-content: space-between; }
+.foot h3 { font-family: var(--font-display); font-size: 1.9rem; margin: 0 0 4px; line-height: 1.1; }
+.foot p { margin: 0; color: var(--muted); }
+.foot .tel { color: var(--ink); font-weight: 700; direction: ltr; unicode-bidi: isolate; }
+.admin-link { display: block; margin: 26px auto 0; background: none; border: 0; color: var(--muted); font-size: .82rem; cursor: pointer; text-decoration: underline; opacity: .7; }
+
+/* dialogs */
+dialog { border: 0; padding: 0; border-radius: 12px; background: var(--surface); color: var(--ink); width: min(680px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+dialog::backdrop { background: rgba(10,12,11,.6); }
+.dlg { padding: 26px clamp(18px, 4vw, 34px) 26px; position: relative; }
+.dlg h2 { font-family: var(--font-display); font-size: 1.8rem; margin: 0 0 14px; line-height: 1.15; padding-inline-end: 44px; }
+.dlg-x { position: absolute; top: 14px; left: 14px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: transparent; cursor: pointer; display: grid; place-items: center; }
+.dlg-x svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2; fill: none; }
+.about p, .about li { margin: 0 0 12px; }
+.about ul { padding-inline-start: 20px; margin: 0 0 12px; }
+.about .head { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.about .head img { width: 76px; filter: var(--logo-filter); }
+.about .head h2 { margin: 0; }
+.dlg .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.field { display: block; margin: 0 0 14px; }
+.field > span { display: block; font-weight: 700; margin-bottom: 6px; }
+.field textarea, .field select { width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+.field textarea { min-height: 84px; resize: vertical; }
+.hint { color: var(--muted); font-size: .9rem; margin: -6px 0 14px; }
+.btn { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 9px 16px; font-weight: 700; cursor: pointer; }
+.btn:hover { border-color: var(--oak); }
+.btn.primary { background: var(--oak); color: var(--oak-ink); border-color: var(--oak); }
+.btn.danger { color: var(--danger); border-color: currentColor; background: transparent; }
+.btn:disabled { opacity: .5; cursor: default; }
+.ed-top { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 16px; }
+.ed-top img { width: 110px; height: 110px; object-fit: cover; border-radius: 8px; background: var(--bg); flex: none; }
+.incats { display: flex; flex-wrap: wrap; gap: 6px; }
+.incat { display: inline-flex; align-items: center; gap: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: .9rem; font-weight: 600; }
+.incat button { border: 0; background: none; cursor: pointer; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+.incat button:hover { background: var(--line); color: var(--ink); }
+.move-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.move-row select { flex: 1 1 200px; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 9px 10px; }
+.sep { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
+.msg { min-height: 1.4em; color: var(--muted); font-size: .92rem; margin-top: 10px; }
+
+/* admin bar */
+.abar {
+  position: fixed; inset: auto 0 0 0; z-index: 30; background: var(--ink); color: var(--bg);
+  padding: 12px max(16px, env(safe-area-inset-left, 0px)) calc(12px + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+  box-shadow: 0 -4px 20px rgba(0,0,0,.2);
+}
+.abar .who { font-size: .9rem; opacity: .8; }
+.abar .who b { opacity: 1; display: block; font-size: 1rem; }
+.abar .btn { background: transparent; color: var(--bg); border-color: rgba(255,255,255,.35); }
+.abar .btn.primary { background: var(--oak); color: var(--oak-ink); border-color: var(--oak); }
+@media (prefers-color-scheme: dark) { .abar .btn { border-color: rgba(0,0,0,.35); } }
+.progress { font-size: .92rem; }
+.toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); z-index: 60; background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 16px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.25); max-width: calc(100vw - 32px); text-align: center; }
+
+/* lightbox */
+.lb { position: fixed; inset: 0; z-index: 50; background: var(--veil); display: flex; flex-direction: column; color: #f2f1ec; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.lb-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; gap: 12px; }
+.lb-bar b { display: block; font-family: var(--font-display); font-size: 1.3rem; line-height: 1.2; }
+.lb-bar span { color: #b8bdb7; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.x { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: transparent; cursor: pointer; color: #fff; display: grid; place-items: center; }
+.x:hover { background: rgba(255,255,255,.1); }
+.x svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; }
+.stage { position: relative; flex: 1; min-height: 0; touch-action: pan-y; }
+.stage img { position: absolute; inset: 0 12px; width: calc(100% - 24px); height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.nav { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(0,0,0,.5); color: #fff; cursor: pointer; display: grid; place-items: center; }
+.nav:hover { background: rgba(0,0,0,.75); }
+.nav svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2.2; fill: none; }
+.nav.prev { right: 14px; } .nav.next { left: 14px; }
+.lb-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; padding: 12px 16px 16px; }
+.lb-cap { flex: 1 1 260px; margin: 0; white-space: pre-line; color: #e6e5df; }
+.lb-foot .cta { padding: 11px 20px; --oak-ink: #fff; background: #a8641f; border-color: #a8641f; color: #fff; }
+
+@media (max-width: 560px) {
+  .top { padding-top: 28px; }
+  .top .btns { width: 100%; flex-wrap: nowrap; }
+  .top .btns .cta { flex: 1 1 auto; justify-content: center; padding: 12px 14px; font-size: .95rem; }
+  .top .btns .cta.ghost { flex: 0 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .ph img, .cta { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="id">
+      <img src="logo.png" alt="" width="270" height="270">
+      <h1>יוסי הנגר<small>רהיטים, משחקים ועבודות עץ בעבודת יד</small></h1>
+    </div>
+    <div class="btns">
+      <a class="cta" data-wa href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.97L2 22l5.17-1.5A9.94 9.94 0 1 0 12.04 2Zm0 18.1a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-3.07.89.9-2.99-.2-.31a8.1 8.1 0 1 1 6.8 3.72Zm4.45-6.06c-.24-.12-1.44-.71-1.66-.79-.22-.08-.39-.12-.55.12-.16.24-.63.79-.77.95-.14.16-.28.18-.52.06a6.6 6.6 0 0 1-1.94-1.2 7.3 7.3 0 0 1-1.34-1.67c-.14-.24 0-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.55-1.32-.75-1.8-.2-.47-.4-.41-.55-.42h-.47c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.1.16 1.52.1.46-.07 1.44-.59 1.64-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.46-.28Z"/></svg>שלחו הודעה בוואטסאפ</a>
+      <button class="cta ghost" type="button" id="about-open">קצת עלי</button>
+    </div>
+  </header>
+
+  <nav class="rail" aria-label="קטגוריות"><div class="rail-inner" id="rail"></div></nav>
+  <main id="main"></main>
+
+  <footer class="foot">
+    <div>
+      <h3>רוצים עבודה כזאת?</h3>
+      <p>יוסי שטרן · <span class="tel" id="tel"></span></p>
+    </div>
+    <a class="cta" data-wa href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.97L2 22l5.17-1.5A9.94 9.94 0 1 0 12.04 2Zm0 18.1a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-3.07.89.9-2.99-.2-.31a8.1 8.1 0 1 1 6.8 3.72Zm4.45-6.06c-.24-.12-1.44-.71-1.66-.79-.22-.08-.39-.12-.55.12-.16.24-.63.79-.77.95-.14.16-.28.18-.52.06a6.6 6.6 0 0 1-1.94-1.2 7.3 7.3 0 0 1-1.34-1.67c-.14-.24 0-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.55-1.32-.75-1.8-.2-.47-.4-.41-.55-.42h-.47c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.1.16 1.52.1.46-.07 1.44-.59 1.64-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.46-.28Z"/></svg>שלחו הודעה בוואטסאפ</a>
+  </footer>
+  <button class="admin-link" type="button" id="admin-login">כניסת מנהל</button>
+</div>
+
+<!-- קצת עלי -->
+<dialog id="about" aria-labelledby="about-h">
+  <div class="dlg about">
+    <button class="dlg-x" type="button" data-close aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <div class="head"><img src="logo.png" alt=""><h2 id="about-h">קצת עלי</h2></div>
+    <p>שמי יוסי שטרן, נגר אומן ומדריך נגרות.</p>
+    <p>הסיפור שלי עם עולם העץ התחיל בכלל כתחביב – כמעין "חיידק" טוב שפגשתי והתאהבתי בו. מה שמשך אותי מהרגע הראשון, וממשיך להניע אותי גם היום, הוא עצם העשייה והכיף הגדול שכרוך בה: לקחת חומר גלם טבעי, לתכנן, לחתוך, לחבר ולראות איך רעיון הופך לרהיט חי ונושם בידיים.</p>
+    <p>את היסודות והמקצועיות רכשתי כשלמדתי ב<b>נגריית "מסה" שבעמק חפר</b> – מקום שהפך עבורי לבית שני. עם השנים האהבה הגדולה לעץ הפכה למקצוע, והיום אני פועל מתוך נגריית "מסה" בשני כובעים: יוצר רהיטים ופריטי עץ בהזמנה אישית עבור לקוחות (וכמובן גם לעצמי), ובמקביל מדריך ומעביר שם סדנאות נגרות חווייתיות ליחידים, זוגות, משפחות וקבוצות.</p>
+    <p><b>העשייה שלי מתחלקת לשני עולמות שמשלימים זה את זה:</b></p>
+    <ul>
+      <li><b>נגרות בהתאמה אישית:</b> אני מתכנן ובונה מגוון רחב של עבודות עץ טהור (ללא ברזל) – מפתרונות אחסון חכמים לנישות מאתגרות, מדפים צפים ושולחנות עם טאץ' של אפוקסי, ועד למשחקי עץ, שערי חוץ ופריטים פונקציונליים לבית ולחצר. כל פרויקט מתחיל בהקשבה לצורך שלכם, מדידות מדויקות ובחירה קפדנית של סוגי העץ והגימורים.</li>
+      <li><b>להדביק אחרים בחיידק:</b> מתוך הכיף האדיר שאני מוצא ביצירה, אני עוסק בהדרכת נגרות למגוון רחב של גילאים – בעבר לימדתי נגרות בבית ספר יסודי, כיום אני מעביר חוג נגרות במועדון לקשישים ברמת השרון, ובנוסף מנחה כאמור סדנאות מעשיות בנגריית "מסה". בהדרכות אנחנו לומדים להכיר את כלי העבודה – מהמסור ג'קסו ועד למכונות הנגרות – בדגש על בטיחות, סבלנות וההנאה הצרופה שבעשייה במו ידיים.</li>
+    </ul>
+    <p>בין אם יש לכם חלום לרהיט מיוחד לבית ובין אם בא לכם לחוות בעצמכם את הכיף שבעבודה בעץ – אשמח לשמוע מכם.</p>
+    <div class="actions"><a class="cta" data-wa href="#" target="_blank" rel="noopener">שלחו הודעה בוואטסאפ</a></div>
+  </div>
+</dialog>
+
+<!-- העלאת תמונות -->
+<dialog id="up" aria-labelledby="up-h">
+  <div class="dlg">
+    <button class="dlg-x" type="button" data-close aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h2 id="up-h">הוספת תמונות</h2>
+    <label class="field"><span>לאיזו קטגוריה?</span><select id="up-cat"></select></label>
+    <label class="field"><span>תיאור (לא חובה)</span><textarea id="up-cap" placeholder="למשל: שולחן סלון מעץ אלון עם מילוי אפוקסי, 120×60 ס״מ"></textarea></label>
+    <p class="hint">התיאור יופיע מתחת לכל התמונות שתעלו עכשיו. אפשר לשנות אותו אחר כך לכל תמונה בנפרד.</p>
+    <input type="file" id="up-files" accept="image/*" multiple hidden>
+    <div class="actions">
+      <button class="btn primary" type="button" id="up-pick">בחירת תמונות</button>
+    </div>
+    <p class="hint" style="margin-top:12px">בטלפון ייפתח בורר התמונות. אפשר לבחור משם גם תמונות מגוגל פוטוס.</p>
+    <div class="msg" id="up-msg" role="status"></div>
+  </div>
+</dialog>
+
+<!-- עריכת תמונה -->
+<dialog id="ed" aria-labelledby="ed-h">
+  <div class="dlg">
+    <button class="dlg-x" type="button" data-close aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h2 id="ed-h">עריכת תמונה</h2>
+    <div class="ed-top">
+      <img id="ed-img" alt="">
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;margin-bottom:6px">מופיעה בקטגוריות:</div>
+        <div class="incats" id="ed-cats"></div>
+      </div>
+    </div>
+    <label class="field"><span>תיאור מתחת לתמונה</span><textarea id="ed-cap" placeholder="חומר, מידות, לכבוד מה נבנה..."></textarea></label>
+    <div class="actions" style="margin-top:0"><button class="btn primary" type="button" id="ed-save">שמירת התיאור</button></div>
+    <hr class="sep">
+    <div style="font-weight:700;margin-bottom:8px">העברה או העתקה לקטגוריה אחרת</div>
+    <div class="move-row">
+      <select id="ed-target" aria-label="קטגוריית יעד"></select>
+      <button class="btn" type="button" id="ed-move">העברה</button>
+      <button class="btn" type="button" id="ed-copy">העתקה</button>
+    </div>
+    <p class="hint" style="margin:8px 0 0"><b>העברה</b>: התמונה תעבור לקטגוריה החדשה ותצא מהקטגוריה שבה לחצתם עליה. <b>העתקה</b>: התמונה תופיע גם בקטגוריה החדשה.</p>
+    <hr class="sep">
+    <button class="btn danger" type="button" id="ed-del">מחיקת התמונה מהאתר</button>
+    <div class="msg" id="ed-msg" role="status"></div>
+  </div>
+</dialog>
+
+<div class="abar" id="abar" hidden>
+  <div class="who"><b>מצב ניהול</b><span id="abar-who"></span></div>
+  <div class="progress" id="abar-progress" role="status"></div>
+  <div class="btns">
+    <button class="btn primary" type="button" id="abar-add">+ הוספת תמונות</button>
+    <button class="btn" type="button" id="abar-out">יציאה</button>
+  </div>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="תצוגת תמונה" hidden>
+  <div class="lb-bar">
+    <div><b id="lb-title"></b><span id="lb-sub"></span></div>
+    <button class="x" id="lb-close" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </div>
+  <div class="stage" id="stage">
+    <button class="nav prev" id="lb-prev" aria-label="התמונה הקודמת"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <img id="lb-img" alt="">
+    <button class="nav next" id="lb-next" aria-label="התמונה הבאה"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  </div>
+  <div class="lb-foot">
+    <p class="lb-cap" id="lb-cap"></p>
+    <a class="cta" id="lb-wa" href="#" target="_blank" rel="noopener">שאלו את יוסי על העבודה הזאת</a>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="app.js"></script>
+<script type="module" src="backend.js"></script>
+</body>
+</html>
