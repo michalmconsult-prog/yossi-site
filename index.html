@@ -62,7 +62,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
   padding-inline: max(16px, env(safe-area-inset-left, 0px));
 }
-.rail-inner { max-width: 1240px; margin: 0 auto; display: flex; gap: 8px; overflow-x: auto; padding-block: 10px; scrollbar-width: none; }
+.rail-inner { max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; padding-block: 10px; }
 .rail-inner::-webkit-scrollbar { display: none; }
 .chip {
   flex: none; cursor: pointer; background: transparent; border: 1px solid var(--line);
@@ -219,6 +219,9 @@ dialog::backdrop { background: rgba(10,12,11,.6); }
   .edit-btn { padding: 7px 9px; } .edit-btn .lbl { display: none; }
   .ord button { width: 30px; height: 30px; }
   .top { padding-top: 28px; }
+  .rail { position: static; }
+  .rail-inner { gap: 6px; }
+  .chip { padding: 6px 12px; font-size: .9rem; }
   .top .btns { width: 100%; flex-wrap: nowrap; }
   .top .btns .cta { flex: 1 1 auto; justify-content: center; padding: 12px 14px; font-size: .95rem; }
   .top .btns .cta.ghost { flex: 0 0 auto; }
