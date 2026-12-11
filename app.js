@@ -218,6 +218,7 @@
   function show(i) {
     var n = S.ids.length; S.i = (i + n) % n;
     var pid = S.ids[S.i], my = S.i, p = photos[pid] || {};
+    if (window.__zReset) window.__zReset();
     lbImg.src = thumbCache[pid] || '';
     if (!thumbCache[pid]) thumb(pid).then(function (s) { if (S && S.i === my && lbImg.src.indexOf('data:') !== 0 && s) lbImg.src = s; });
     lbImg.alt = S.a.caption || S.cat.title;
@@ -239,7 +240,7 @@
     lb.hidden = false; document.body.style.overflow = 'hidden';
     show(Math.max(0, ids.indexOf(a.cover))); $('lb-close').focus();
   }
-  function closeLb() { lb.hidden = true; document.body.style.overflow = ''; lbImg.removeAttribute('src'); if (lastFocus && lastFocus.focus) lastFocus.focus(); S = null; }
+  function closeLb() { if (window.__zReset) window.__zReset(); lb.hidden = true; document.body.style.overflow = ''; lbImg.removeAttribute('src'); if (lastFocus && lastFocus.focus) lastFocus.focus(); S = null; }
   $('lb-close').addEventListener('click', closeLb);
   $('lb-prev').addEventListener('click', function () { show(S.i - 1); });
   $('lb-next').addEventListener('click', function () { show(S.i + 1); });
@@ -249,13 +250,89 @@
     if (e.key === 'Escape') closeLb();
     else if (e.key === 'ArrowLeft') show(S.i + 1);
     else if (e.key === 'ArrowRight') show(S.i - 1);
+    else if (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '0') {
+      var r = $('stage').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      if (e.key === '0') zTo(1, cx, cy, true); else zTo(Z.s * (e.key === '-' ? 1 / 1.5 : 1.5), cx, cy, true);
+    }
   });
-  var sx = null, stage = $('stage');
-  stage.addEventListener('pointerdown', function (e) { sx = e.clientX; });
-  stage.addEventListener('pointerup', function (e) {
-    if (sx == null || !S) return; var dx = e.clientX - sx; sx = null;
-    if (Math.abs(dx) > 50 && S.ids.length > 1) show(S.i + (dx < 0 ? 1 : -1));
+  /* הגדלה: דאבל-קליק / הקשה כפולה, צביטה בטלפון, גלגלת בעכבר, וגרירה כשהתמונה מוגדלת */
+  var stage = $('stage'), Z = { s: 1, x: 0, y: 0 }, ptrs = {}, G = null, lastTap = null;
+  var MAXZ = 5;
+  function zApply(anim) {
+    lbImg.style.transition = anim ? 'transform .2s ease' : 'none';
+    lbImg.style.transform = Z.s === 1 ? '' : 'translate(' + Z.x + 'px,' + Z.y + 'px) scale(' + Z.s + ')';
+    stage.classList.toggle('zoomed', Z.s > 1);
+  }
+  function zClamp() {
+    var r = lbImg.getBoundingClientRect(), bw = lbImg.offsetWidth, bh = lbImg.offsetHeight;
+    var nw = lbImg.naturalWidth || bw, nh = lbImg.naturalHeight || bh, k = Math.min(bw / nw, bh / nh);
+    var cw = nw * k * Z.s, ch = nh * k * Z.s;
+    var mx = Math.max(0, (cw - bw) / 2), my = Math.max(0, (ch - bh) / 2);
+    Z.x = Math.max(-mx, Math.min(mx, Z.x)); Z.y = Math.max(-my, Math.min(my, Z.y));
+  }
+  function zCenter(cx, cy) { var r = stage.getBoundingClientRect(); return { x: cx - (r.left + r.width / 2), y: cy - (r.top + r.height / 2) }; }
+  function zTo(ns, cx, cy, anim) {
+    ns = Math.max(1, Math.min(MAXZ, ns));
+    var c = zCenter(cx, cy), f = ns / Z.s;
+    Z.x = c.x - (c.x - Z.x) * f; Z.y = c.y - (c.y - Z.y) * f; Z.s = ns;
+    if (ns === 1) { Z.x = 0; Z.y = 0; }
+    zClamp(); zApply(anim);
+  }
+  function zReset() { Z = { s: 1, x: 0, y: 0 }; zApply(false); }
+  function zToggle(cx, cy) { if (Z.s > 1) { Z = { s: 1, x: 0, y: 0 }; zApply(true); } else zTo(2.5, cx, cy, true); }
+  window.__zReset = zReset;
+  try { if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) $('lb-hint').textContent = 'דאבל-קליק או גלגלת להגדלה'; } catch (err) {}
+
+  function pts() { return Object.keys(ptrs).map(function (k) { return ptrs[k]; }); }
+  stage.addEventListener('pointerdown', function (e) {
+    if (e.target.closest && e.target.closest('button')) return;
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var p = pts();
+    if (p.length === 2) {
+      var d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1;
+      G = { pinch: true, d0: d, s0: Z.s, moved: true };
+    } else if (p.length === 1) {
+      G = { pinch: false, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
+    }
   });
+  stage.addEventListener('pointermove', function (e) {
+    if (!ptrs[e.pointerId] || !G) return;
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var p = pts();
+    if (G.pinch && p.length >= 2) {
+      var d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1;
+      zTo(G.s0 * d / G.d0, (p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2, false);
+    } else if (!G.pinch && p.length === 1) {
+      if (Math.abs(e.clientX - G.sx) > 8 || Math.abs(e.clientY - G.sy) > 8) G.moved = true;
+      if (Z.s > 1) { Z.x += e.clientX - G.lx; Z.y += e.clientY - G.ly; zClamp(); zApply(false); }
+      G.lx = e.clientX; G.ly = e.clientY;
+    }
+  });
+  function ptrEnd(e) {
+    if (!ptrs[e.pointerId]) return;
+    delete ptrs[e.pointerId];
+    var left = pts().length;
+    if (!G) return;
+    if (G.pinch) { if (left === 0) { G = null; if (Z.s < 1.05) { Z = { s: 1, x: 0, y: 0 }; zApply(true); } } return; }
+    var g = G; G = null;
+    if (e.type === 'pointercancel' || !S) return;
+    var dx = e.clientX - g.sx;
+    if (Z.s === 1 && g.moved && Math.abs(dx) > 50 && S.ids.length > 1) { show(S.i + (dx < 0 ? 1 : -1)); return; }
+    if (!g.moved && e.pointerType !== 'mouse') {   // הקשה כפולה בטלפון
+      var now = Date.now();
+      if (lastTap && now - lastTap.t < 320 && Math.abs(e.clientX - lastTap.x) < 30 && Math.abs(e.clientY - lastTap.y) < 30) {
+        lastTap = null; zToggle(e.clientX, e.clientY);
+      } else lastTap = { t: now, x: e.clientX, y: e.clientY };
+    }
+  }
+  stage.addEventListener('pointerup', ptrEnd);
+  stage.addEventListener('pointercancel', ptrEnd);
+  stage.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('button')) return; e.preventDefault(); zToggle(e.clientX, e.clientY); });
+  stage.addEventListener('wheel', function (e) {
+    if (lb.hidden) return;
+    e.preventDefault();
+    zTo(Z.s * Math.exp(-e.deltaY * 0.0022), e.clientX, e.clientY, false);
+  }, { passive: false });
 
   /* ---------- sign in ---------- */
   function authError(err) {
